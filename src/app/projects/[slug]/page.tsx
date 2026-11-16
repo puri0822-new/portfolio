@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Gallery from "@/components/Gallery";
 import StackList from "@/components/StackList";
 import { getProject, projects } from "@/data/projects";
 
@@ -64,6 +65,15 @@ export default async function ProjectPage({ params }: Props) {
         <h2 className="text-xl font-bold">개요</h2>
         <p className="mt-3 leading-relaxed text-foreground/90">{project.summary}</p>
       </section>
+
+      {project.screenshots.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-xl font-bold">화면</h2>
+          <div className="mt-5">
+            <Gallery screenshots={project.screenshots} />
+          </div>
+        </section>
+      )}
 
       <section className="mt-10">
         <h2 className="text-xl font-bold">해결하려 한 문제</h2>

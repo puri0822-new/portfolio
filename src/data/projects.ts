@@ -1,5 +1,13 @@
 export type Highlight = { title: string; description: string };
 
+export type Screenshot = {
+  src: string;
+  width: number;
+  height: number;
+  caption: string;
+  mobile?: boolean;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -11,6 +19,7 @@ export type Project = {
   summary: string;
   problem: string;
   highlights: Highlight[];
+  screenshots: Screenshot[];
   links: { label: string; href: string }[];
   featured: boolean;
 };
@@ -23,7 +32,7 @@ export const projects: Project[] = [
     period: "2026.09 – 2026.11",
     team: "3인 팀 프로젝트",
     role: "백엔드 리드 · 전체 커밋의 약 65% 담당",
-    stack: ["React", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "PostgreSQL", "Redis", "Claude API", "HyperCLOVA X"],
+    stack: ["React", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "PostgreSQL", "Redis", "Claude API", "Gemini API", "HyperCLOVA X"],
     summary:
       "실제 시세로 모의투자를 하고, AI가 최신 뉴스를 근거로 종목을 추천하며, 그 추천이 맞았는지 스스로 채점하는 서비스입니다.",
     problem:
@@ -40,6 +49,11 @@ export const projects: Project[] = [
           "검증일이 지난 추천을 해당 거래일(주말·휴일이면 직전 거래일) 종가로 채점하고, 틀린 추천은 같은 모델에게 그 사이 뉴스를 주어 실패 이유를 작성하게 했습니다. 모델별 적중률을 비교할 수 있습니다.",
       },
       {
+        title: "여러 LLM을 하나의 인터페이스로",
+        description:
+          "Claude, Gemini, HyperCLOVA X의 서로 다른 API를 '시스템 지시 + 입력 → JSON' 하나의 호출 규약으로 감쌌습니다. 모델은 DB 설정으로 고르고, 429·503 같은 일시적 오류는 단계적으로 대기 후 재시도합니다. 덕분에 모델별 추천 적중률을 같은 조건에서 비교할 수 있습니다.",
+      },
+      {
         title: "재시작에도 안전한 서버 내 스케줄러",
         description:
           "10분 주기로 채점과 신규 추천 생성을 수행하되, '오늘 이미 생성했는지'를 DB로 확인해 서버가 재시작돼도 중복 생성되지 않게 했습니다. 기동 직후 외부 API 폭주를 막기 위해 첫 실행을 지연시켰습니다.",
@@ -54,6 +68,13 @@ export const projects: Project[] = [
         description:
           "인증(JWT), 주문, 포트폴리오, 관심 종목, 알림, 랭킹, 커뮤니티 등 라우터를 도메인별로 분리하고, API 명세·ERD·순차 마이그레이션 문서로 팀원과 협업했습니다.",
       },
+    ],
+    screenshots: [
+      { src: "/projects/moigo/ai-picks.webp", width: 2248, height: 992, caption: "모델별 AI 종목 추천과 누적 적중률" },
+      { src: "/projects/moigo/ai-stats.webp", width: 2248, height: 1254, caption: "모델별 적중률 · 평균 수익 · 주별 적중률 추이" },
+      { src: "/projects/moigo/ai-history.webp", width: 2248, height: 840, caption: "지난 추천 성적표 — 검증일 종가로 자동 채점" },
+      { src: "/projects/moigo/ai-detail.webp", width: 960, height: 1368, caption: "추천 상세 — 근거 뉴스는 수집한 기사 중에서만 선택", mobile: true },
+      { src: "/projects/moigo/ai-insight.webp", width: 600, height: 1460, caption: "종목 상세의 AI 등락 이유와 모델별 의견", mobile: true },
     ],
     links: [{ label: "GitHub", href: "https://github.com/puri0822-new/moigo" }],
     featured: true,
@@ -97,6 +118,7 @@ export const projects: Project[] = [
           "Firebase 기반 웹과 Expo 안드로이드 앱(EAS Build · GitHub Actions 배포)으로 시작해, 관계형 통계와 서버 측 권한 관리가 필요해지면서 Next.js API + Supabase(PostgreSQL)로 재설계했습니다. 기존 데이터는 이전 스크립트로 옮겼습니다.",
       },
     ],
+    screenshots: [],
     links: [{ label: "GitHub", href: "https://github.com/puri0822-new/lol.puri" }],
     featured: true,
   },
@@ -126,6 +148,14 @@ export const projects: Project[] = [
         description: "레시피, 카테고리, 영수증, 채팅 기록, Google OAuth 로그인 API를 설계하고 MySQL 스키마·시드·마이그레이션과 함께 EC2에 배포했습니다.",
       },
     ],
+    screenshots: [
+      { src: "/projects/yorijori/chat.png", width: 860, height: 1406, caption: "홈 — AI에게 요리 물어보기", mobile: true },
+      { src: "/projects/yorijori/fridge.png", width: 856, height: 1408, caption: "냉장고 — 유통기한 임박 재료 강조", mobile: true },
+      { src: "/projects/yorijori/add-ingredient.png", width: 860, height: 1406, caption: "재료 추가 — 카테고리별 선택", mobile: true },
+      { src: "/projects/yorijori/explore.png", width: 860, height: 1406, caption: "레시피 탐색 — 내 재료로 만드는 요리", mobile: true },
+      { src: "/projects/yorijori/recipe-detail.png", width: 860, height: 1406, caption: "레시피 상세 — 조리 과정과 참고 영상", mobile: true },
+      { src: "/projects/yorijori/sequence.png", width: 2000, height: 1429, caption: "재료 등록부터 AI 레시피 추천까지의 흐름" },
+    ],
     links: [{ label: "GitHub", href: "https://github.com/puri0822/FRAME_-" }],
     featured: false,
   },
@@ -154,6 +184,7 @@ export const projects: Project[] = [
         description: "대량의 썸네일을 한 번에 그리지 않고 보이는 영역만 렌더링해 스크롤 성능을 유지했습니다. macOS에서 개발해 Windows 설치 파일로 배포합니다.",
       },
     ],
+    screenshots: [],
     links: [],
     featured: false,
   },
