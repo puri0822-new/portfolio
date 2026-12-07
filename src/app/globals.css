@@ -30,3 +30,468 @@ body {
   font-family: var(--font-sans);
   word-break: keep-all;
 }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-in {
+  opacity: 0;
+  animation: hero-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.hero-glow {
+  animation: hero-glow 4.8s ease-in-out infinite;
+}
+
+.hero-glow-late {
+  animation-delay: -2.4s;
+}
+
+@keyframes hero-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.planet {
+  background: radial-gradient(circle at 30% 28%, #c3d1ff 0%, var(--accent) 38%, #3a4fa8 72%, #1b2350 100%);
+  box-shadow: inset -18px -22px 40px rgba(6, 7, 13, 0.55);
+}
+
+.star-twinkle {
+  animation-name: star-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: var(--star-opacity, 1);
+  }
+  50% {
+    opacity: 0.1;
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  top: 18%;
+  left: 62%;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), transparent);
+  transform: rotate(-35deg);
+  opacity: 0;
+  animation: shooting-star 9s ease-in 3s infinite;
+}
+
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(-35deg) translateX(0);
+  }
+  2% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0;
+    transform: rotate(-35deg) translateX(-360px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-35deg) translateX(-360px);
+  }
+}
+
+/* hero stays pinned for the extra 80vh while the rocket launches */
+.launch-stage {
+  --launch: 0;
+  height: calc(100svh - 3.5rem + 80vh);
+}
+
+.rocket-launch {
+  /* moves off the pad right away, then accelerates hard */
+  --lift: calc(var(--launch) * 0.4 + var(--launch) * var(--launch));
+  --burn: min(1, calc(var(--launch) * 8));
+  transform: translateY(calc(var(--lift) * -130svh)) rotate(calc(var(--launch) * 4deg));
+}
+
+/* engine vibration while burning */
+.rocket-launch svg {
+  animation: rocket-shake 0.09s linear infinite;
+}
+
+@keyframes rocket-shake {
+  25% {
+    translate: calc(var(--burn) * -1.6px) calc(var(--burn) * 0.8px);
+  }
+  50% {
+    translate: calc(var(--burn) * 1.6px) 0;
+  }
+  75% {
+    translate: calc(var(--burn) * -0.8px) calc(var(--burn) * -0.8px);
+  }
+}
+
+/* light from the engine */
+.rocket-glow {
+  position: absolute;
+  top: 82%;
+  left: 50%;
+  width: 380%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 190, 110, 0.75), rgba(255, 110, 60, 0.28) 40%, transparent 70%);
+  opacity: var(--burn);
+  scale: calc(0.6 + var(--launch) * 0.8);
+}
+
+.rocket-flame {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: flame-flicker 0.12s ease-in-out infinite alternate;
+}
+
+.rocket-launch .rocket-flame {
+  transform: scale(calc(1 + var(--burn) * 0.8), calc(0.35 + var(--burn) * 2.6 + var(--launch) * 3.6));
+}
+
+@keyframes flame-flicker {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 0.78 0.84;
+  }
+}
+
+/* exhaust left behind, stretching back to the launch point */
+.rocket-trail {
+  position: absolute;
+  top: 78%;
+  left: 50%;
+  width: 50%;
+  height: calc(var(--lift) * 130svh);
+  translate: -50% 0;
+  opacity: min(1, calc((1 - var(--launch)) * 2.5));
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgba(255, 215, 150, 0.9), rgba(255, 140, 80, 0.45) 12%, rgba(170, 185, 235, 0.3) 35%, transparent);
+  filter: blur(7px);
+}
+
+/* smoke billowing out at the launch point */
+.rocket-trail::after {
+  content: "";
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  width: calc(var(--burn) * 900%);
+  height: 56px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(200, 208, 235, 0.45), rgba(150, 160, 200, 0.15) 50%, transparent 72%);
+  filter: blur(8px);
+}
+
+.launch-hide {
+  opacity: calc(1 - var(--launch) * 4);
+}
+
+/* swoops in from the upper right (clear of the hero text), straightening
+   up and slowing to a stop on the planet */
+.rocket-land {
+  --l: var(--land, 1);
+  --ease: calc(1 - (1 - var(--l)) * (1 - var(--l)));
+  transform: translate(calc((1 - var(--ease)) * 40vw), calc((1 - var(--ease)) * (-110vh - 300px)))
+    rotate(calc((1 - var(--ease)) * 25deg));
+  /* stays hidden until the landing starts; it waits off to the side of the page */
+  opacity: clamp(0, calc(var(--l) * 1000), 1);
+}
+
+/* full burn on the way down, cut at touchdown */
+.rocket-land .rocket-flame {
+  transform: scaleY(min(1.6, calc((1 - var(--l)) * 8)));
+}
+
+/* dust kicked up just before touchdown */
+.rocket-dust {
+  position: absolute;
+  top: 76%;
+  left: 50%;
+  width: 320%;
+  height: 28px;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at center, rgba(255, 205, 150, 0.55), rgba(170, 185, 235, 0.2) 45%, transparent 70%);
+  filter: blur(3px);
+  opacity: calc(clamp(0, (var(--l) - 0.75) * 6, 1) * clamp(0, (1 - var(--l)) * 12, 1));
+}
+
+.planet-surface {
+  border-radius: 50% 50% 0 0 / 280px 280px 0 0;
+  background: radial-gradient(ellipse 55% 460px at 50% 0%, #2c3a80 0%, #1a2152 45%, #10152d 100%);
+  box-shadow:
+    0 -14px 60px rgba(124, 156, 255, 0.35),
+    inset 0 2px 0 rgba(175, 195, 255, 0.6),
+    inset 0 24px 50px rgba(124, 156, 255, 0.18);
+}
+
+.crater {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(8, 10, 25, 0.35);
+  box-shadow:
+    inset 3px 4px 6px rgba(0, 0, 0, 0.45),
+    inset -2px -3px 4px rgba(150, 170, 255, 0.12);
+}
+
+/* about content unfolds once the rocket is nearly down */
+.landing-content {
+  --k: clamp(0, calc((var(--land, 1) - 0.55) / 0.45), 1);
+  transform-origin: center top;
+  transform: scale(calc(0.75 + var(--k) * 0.25));
+  opacity: calc(0.05 + var(--k) * 0.95);
+}
+
+/* planets in the project picker */
+.project-planet {
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(-18deg, transparent 0 18px, rgba(255, 255, 255, 0.06) 18px 30px),
+    radial-gradient(circle at 32% 28%, var(--planet-light) 0%, var(--planet-base) 45%, color-mix(in srgb, var(--planet-base) 30%, #05060c) 100%);
+  box-shadow:
+    inset -22px -26px 44px rgba(5, 6, 12, 0.6),
+    0 0 60px color-mix(in srgb, var(--planet-base) 45%, transparent);
+}
+
+.group:hover .project-planet {
+  box-shadow:
+    inset -22px -26px 44px rgba(5, 6, 12, 0.6),
+    0 0 90px color-mix(in srgb, var(--planet-base) 75%, transparent);
+}
+
+/* tilted ring: the back half sits behind the planet, the front half in front */
+.planet-ring {
+  position: absolute;
+  left: -28%;
+  right: -28%;
+  top: 38%;
+  height: 24%;
+  border-radius: 50%;
+  border: 3px solid rgba(200, 212, 255, 0.55);
+  transform: rotate(-16deg);
+}
+
+.planet-ring-back {
+  clip-path: inset(0 0 50% 0);
+  opacity: 0.6;
+}
+
+.planet-ring-front {
+  clip-path: inset(50% 0 0 0);
+}
+
+.planet-float {
+  animation: planet-float 6s ease-in-out infinite;
+}
+
+@keyframes planet-float {
+  0%,
+  100% {
+    translate: 0 -6px;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+
+/* clicking a project planet: a rocket swoops in and touches down on it */
+.rocket-arrive {
+  animation: rocket-arrive 1.25s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes rocket-arrive {
+  from {
+    transform: translate(30vw, -110vh) rotate(22deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.rocket-arrive .rocket-flame {
+  animation:
+    flame-flicker 0.12s ease-in-out infinite alternate,
+    arrive-flame 1.25s ease-in both;
+}
+
+@keyframes arrive-flame {
+  0%,
+  70% {
+    transform: scaleY(1.6);
+  }
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+.rocket-arrive .rocket-dust {
+  animation: arrive-dust 1.45s linear both;
+}
+
+@keyframes arrive-dust {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* the planet hold still while the rocket aims for it */
+[data-landing] .planet-float {
+  animation-play-state: paused;
+}
+
+/* then the planet grows to fill the screen before the project page opens */
+.planet-dive {
+  position: absolute;
+  inset: 0;
+  /* same shading as .project-planet, anchored to the clicked planet, so growing past it
+     sinks into its dark side */
+  background: radial-gradient(
+    circle var(--shade) at var(--lx) var(--ly),
+    var(--planet-light) 0,
+    var(--planet-base) calc(var(--shade) * 0.45),
+    color-mix(in srgb, var(--planet-base) 30%, #05060c) var(--shade),
+    var(--background) calc(var(--shade) * 2.2)
+  );
+  transition:
+    clip-path 0.65s cubic-bezier(0.6, 0, 0.9, 0.5),
+    opacity 0.15s ease-out;
+}
+
+/* contact antenna: rings spreading out like a radio signal */
+.signal-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  animation: signal-wave 2.4s ease-out infinite;
+}
+
+@keyframes signal-wave {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* project page: the surface of the project's planet, coloured by --planet-light/base */
+.horizon-surface {
+  border-radius: 50% 50% 0 0 / 280px 280px 0 0;
+  background: radial-gradient(
+    ellipse 55% 420px at 50% 0%,
+    color-mix(in srgb, var(--planet-base) 70%, #05060c) 0%,
+    color-mix(in srgb, var(--planet-base) 30%, #05060c) 50%,
+    color-mix(in srgb, var(--planet-base) 12%, #05060c) 100%
+  );
+  box-shadow:
+    0 -14px 60px color-mix(in srgb, var(--planet-base) 45%, transparent),
+    inset 0 2px 0 color-mix(in srgb, var(--planet-light) 70%, transparent),
+    inset 0 24px 50px color-mix(in srgb, var(--planet-base) 25%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-wave {
+    animation: none;
+  }
+
+  .planet-float {
+    animation: none;
+  }
+
+  .launch-stage {
+    height: auto;
+  }
+
+  .rocket-launch,
+  .rocket-land,
+  .rocket-launch svg,
+  .rocket-launch .rocket-flame {
+    transform: none;
+    animation: none;
+  }
+
+  .rocket-land .rocket-flame {
+    transform: scaleY(0);
+    animation: none;
+  }
+
+  .landing-content {
+    transform: none;
+    opacity: 1;
+  }
+
+  .star-twinkle,
+  .shooting-star {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
+  .hero-glow {
+    opacity: 1;
+    animation: none;
+  }
+}

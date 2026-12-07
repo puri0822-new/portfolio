@@ -3,42 +3,52 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 import StackList from "./StackList";
 
-function Cover({ project }: { project: Project }) {
+function Cover({ project, className = "" }: { project: Project; className?: string }) {
   const [first] = project.screenshots;
-  if (!first) return null;
+  const shots = project.cover
+    ? [project.cover]
+    : first?.mobile
+      ? project.screenshots.filter((s) => s.mobile).slice(0, 3)
+      : first
+        ? [first]
+        : [];
+  if (shots.length === 0) return null;
 
-  const shots = first.mobile ? project.screenshots.filter((s) => s.mobile).slice(0, 3) : [first];
   return (
-    <div className="-mx-6 -mt-6 mb-6 flex aspect-[16/9] gap-3 overflow-hidden rounded-t-2xl border-b border-border bg-white/[0.03] px-6 pt-6">
-      {shots.map((shot) => (
-        <div key={shot.src} className="relative flex-1 overflow-hidden rounded-t-lg bg-white">
-          <Image
-            src={shot.src}
-            alt={shot.caption}
-            fill
-            sizes="(min-width: 768px) 480px, 100vw"
-            className="object-cover object-left-top"
-          />
-        </div>
-      ))}
+    <div className={`relative aspect-[16/9] overflow-hidden bg-white/[0.03] md:aspect-auto md:min-h-80 ${className}`}>
+      <div className="absolute inset-6 flex gap-3">
+        {shots.map((shot) => (
+          <div key={shot.src} className="relative flex-1 overflow-hidden rounded-xl bg-white">
+            <Image
+              src={shot.src}
+              alt={shot.caption}
+              fill
+              sizes="(min-width: 768px) 520px, 100vw"
+              className="object-cover object-left-top"
+            />
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-6 flex items-center justify-center rounded-xl bg-background/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <span className="text-sm font-semibold">프로젝트 자세히 보기</span>
+      </div>
     </div>
   );
 }
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({ project, reverse = false }: { project: Project; reverse?: boolean }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group flex flex-col rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-accent/60"
+      className="group grid overflow-hidden rounded-2xl border border-border bg-surface transition-colors hover:border-accent/60 grid-cols-1 md:grid-cols-2"
     >
-      <Cover project={project} />
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-xl font-semibold group-hover:text-accent">{project.title}</h3>
-        <span className="shrink-0 text-xs text-muted">{project.period}</span>
+      <Cover project={project} className={reverse ? "md:order-2" : ""} />
+      <div className="flex flex-col justify-center p-6 md:p-10">
+        <h3 className="text-2xl font-semibold group-hover:text-accent">{project.title}</h3>
+        <p className="mt-1 text-sm text-muted">{project.tagline}</p>
+        <p className="mt-4 leading-relaxed text-foreground/90">{project.summary}</p>
+        <StackList items={project.stack.slice(0, 5)} singleLine className="mt-6" />
       </div>
-      <p className="mt-1 text-sm text-muted">{project.tagline}</p>
-      <p className="mt-4 flex-1 leading-relaxed text-foreground/90">{project.summary}</p>
-      <StackList items={project.stack.slice(0, 6)} className="mt-5" />
     </Link>
   );
 }
