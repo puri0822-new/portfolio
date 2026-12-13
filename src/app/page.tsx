@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import Astronaut from "@/components/Astronaut";
 import CopyEmail from "@/components/CopyEmail";
 import LaunchStage from "@/components/LaunchStage";
 import PlanetLanding from "@/components/PlanetLanding";
@@ -33,6 +34,10 @@ export default function Home() {
           <div className="absolute -right-[18%] -top-[36%] size-[min(55vw,440px)] rounded-full planet" />
           <div className="hero-glow hero-glow-late absolute -bottom-[40%] left-[10%] size-[min(36vw,260px)] rounded-full bg-accent/50 blur-2xl" />
           <div className="absolute -bottom-[42%] left-[8%] size-[min(36vw,260px)] rounded-full planet" />
+          {/* drifts in the open space between the text and the big planet */}
+          <div className="hero-in absolute right-[6%] top-[13%] w-16 sm:right-[30%] sm:top-[16%] sm:w-24" style={heroDelay(2200)}>
+            <Astronaut />
+          </div>
           {/* joins the hero sequence after the buttons */}
           <div className="hero-in absolute bottom-[14%] right-[12%] w-12 sm:right-[22%] sm:w-16" style={heroDelay(2600)}>
             <Rocket variant="launch" className="relative" />

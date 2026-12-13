@@ -441,7 +441,34 @@ body {
     inset 0 24px 50px color-mix(in srgb, var(--planet-base) 25%, transparent);
 }
 
+/* hero astronaut: lazy bob + tumble, then floats up and away during launch */
+.astronaut-drift {
+  transform: translate(calc(var(--launch, 0) * -40vw), calc(var(--launch, 0) * -60svh))
+    rotate(calc(var(--launch, 0) * -120deg));
+  opacity: calc(1 - var(--launch, 0) * 1.5);
+}
+
+.astronaut-float {
+  animation: astronaut-float 9s ease-in-out infinite;
+}
+
+@keyframes astronaut-float {
+  0%,
+  100% {
+    translate: 0 -8px;
+    rotate: -10deg;
+  }
+  50% {
+    translate: 6px 10px;
+    rotate: 12deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .astronaut-float {
+    animation: none;
+  }
+
   .signal-wave {
     animation: none;
   }
