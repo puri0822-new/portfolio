@@ -139,16 +139,106 @@ body {
   height: calc(100svh - 3.5rem + 80vh);
 }
 
-.rocket-launch {
-  /* moves off the pad right away, then accelerates hard */
-  --lift: calc(var(--launch) * 0.4 + var(--launch) * var(--launch));
-  --burn: min(1, calc(var(--launch) * 8));
-  transform: translateY(calc(var(--lift) * -130svh)) rotate(calc(var(--launch) * 4deg));
+/* cartoon timeline: squash down (0–0.1) → ignition burst → stretch, zoom and shoot off */
+.rocket-pad {
+  --t: max(0, calc((var(--launch) - 0.1) / 0.9));
+  --squash: max(0, min(calc(var(--launch) / 0.05), calc((0.11 - var(--launch)) / 0.06)));
+  --stretch: clamp(0, calc((var(--launch) - 0.1) * 5), 1);
+  --burn: clamp(0, calc((var(--launch) - 0.03) * 10), 1);
+  --lift: calc(var(--t) * 0.4 + var(--t) * var(--t));
+  /* grows toward the viewer, topping out at 2.3× */
+  --zoom: calc(1 + var(--t) * 1.3);
 }
 
-/* engine vibration while burning */
+.rocket-launch {
+  transform-origin: 50% 80%;
+  transform: translateY(calc(var(--lift) * -130svh + var(--squash) * 3px)) rotate(calc(var(--t) * 4deg))
+    scale(var(--zoom));
+}
+
+/* engine vibration while burning, plus squash & stretch */
 .rocket-launch svg {
+  transform-origin: 50% 76%;
+  scale: calc(1 + var(--squash) * 0.14 - var(--stretch) * 0.1) calc(1 - var(--squash) * 0.16 + var(--stretch) * 0.22);
   animation: rocket-shake 0.09s linear infinite;
+}
+
+.rocket-ink {
+  stroke: #141833;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.rocket-flame .rocket-ink {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* puffy outlined smoke clouds left on the pad */
+.launch-puffs {
+  position: absolute;
+  z-index: 1;
+  top: 48%;
+  left: 50%;
+  width: 350%;
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+  opacity: clamp(0, calc((0.8 - var(--launch)) * 4), 1);
+}
+
+.launch-puffs circle {
+  --pop: clamp(0, calc((var(--launch) - 0.03) * 12), 1);
+  --spread: calc(0.5 + var(--t) * 2.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(calc(var(--px) * var(--spread) * 90px), calc(var(--py) * var(--spread) * -30px))
+    scale(calc(var(--pop) * (1 + var(--t) * 1.2)));
+}
+
+.launch-puff-ink circle {
+  fill: #1a1d36;
+  stroke: #1a1d36;
+  stroke-width: 7;
+}
+
+.launch-puff circle {
+  fill: #eef1fb;
+}
+
+/* spiky ignition flash under the nozzle */
+.launch-burst {
+  --b: clamp(0, calc((var(--launch) - 0.08) * 10), 1);
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 280%;
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+  scale: calc(var(--b) * 1.3);
+  rotate: calc(var(--launch) * 90deg);
+  opacity: clamp(0, calc((0.3 - var(--launch)) * 8), 1);
+}
+
+/* speed lines rushing past once it is moving */
+.launch-streak {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, transparent, rgba(235, 240, 255, 0.9));
+  opacity: clamp(0, calc(var(--stretch) * (1 - var(--launch)) * 2.5), 1);
+  animation: launch-streak 0.32s linear infinite;
+}
+
+@keyframes launch-streak {
+  from {
+    transform: translateY(-60%);
+  }
+  to {
+    transform: translateY(180%);
+  }
 }
 
 @keyframes rocket-shake {
@@ -202,7 +292,7 @@ body {
   top: 78%;
   left: 50%;
   width: 50%;
-  height: calc(var(--lift) * 130svh);
+  height: calc(var(--lift) * 130svh / var(--zoom));
   translate: -50% 0;
   opacity: min(1, calc((1 - var(--launch)) * 2.5));
   border-radius: 9999px;
@@ -487,6 +577,16 @@ body {
   .rocket-launch .rocket-flame {
     transform: none;
     animation: none;
+  }
+
+  .rocket-launch svg {
+    scale: none;
+  }
+
+  .launch-puffs,
+  .launch-burst,
+  .launch-streak {
+    display: none;
   }
 
   .rocket-land .rocket-flame {
